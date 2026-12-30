@@ -1,0 +1,31 @@
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    ports:
+      # DNS: how your devices talk to Pi-hole
+      - "53:53/tcp"
+      - "53:53/udp"
+      # Pi-hole's web dashboard
+      - "80:80/tcp"
+      - "443:443/tcp"
+    environment:
+      # Your timezone
+      TZ: 'Europe/London'
+      # The password you'll use to log in to the dashboard
+      FTLCONF_webserver_api_password: '123321'
+      # Where Pi-hole sends the requests it doesn't block (Cloudflare)
+      FTLCONF_dns_upstreams: '1.1.1.1;1.0.0.1'
+      # Lets the other devices on your network use Pi-hole
+      FTLCONF_dns_listeningMode: 'ALL'
+    volumes:
+      # Keeps your settings and blocklists when you update Pi-hole
+      - pihole_data:/etc/pihole
+    cap_add:
+      # Lets Pi-hole keep its clock accurate and run smoothly
+      - SYS_TIME
+      - SYS_NICE
+    restart: unless-stopped
+
+volumes:
+  pihole_data:
